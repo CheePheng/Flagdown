@@ -38,9 +38,18 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
   refuses a map wider than 500 km either way (`TestDecodeVastMap`, which panics on the old
   decoder), and a failed fuzz step prints its input as an annotation, which can be read without
   signing in (the log can't). The real map is unaffected: same golden digest.
+  With the fix, CI is green on 9f2a1f3 (run 49237043182) with the same results as before, and
+  3 minutes of each fuzzer on this PC found nothing (22 million and 19 million inputs).
+- In the portfolio since 2026-12-14 (`../WebsiteShowcase`, commits 811f1f0 and 8ad54a0, live
+  version 8efbfbd5): the third demo of the Integrations tab and of the home page's Integrations
+  section, Go among the languages, and second in the CV's projects (public and private copies,
+  still two pages). Checked live: the Integrations checks pass, and a tap on the map inside the
+  portfolio's viewer calls a ride that both fleets answer, at 1440 and 390 wide.
 - gRPC: generating code from `.proto` needs a tool. Downloading protoc and running buf (from
   source, `go run`) were both blocked by Claude Code's auto mode, pending the owner's approval
-  (2026-12-14). The draft API and buf configs are kept outside the repo until then.
+  (2026-12-14). The draft API (`proto/flagdown/v1/dispatch.proto`, `buf.yaml`, `buf.gen.yaml`)
+  is in the working tree, uncommitted, until the code can be generated; `scripts/deploy.mjs`
+  refuses to deploy while it is (commit it or move it aside first).
 
 ## Owner decisions
 

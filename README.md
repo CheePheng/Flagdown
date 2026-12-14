@@ -15,6 +15,8 @@ farther away. Matching everyone at once avoids most of those long, empty drives.
 The page runs the engine in your browser as WebAssembly. You can call a ride and watch both
 fleets send you a car: **https://flagdown.doctorwilddoctorwild.workers.dev**
 
+![The page: 600 cars on the roads of Johor Bahru and Singapore, and a table comparing the average wait under each way of dispatching](docs/images/page.jpg)
+
 The same dispatcher also runs as a gRPC service, which CI puts in a container and load-tests in
 Kubernetes on every push ([as a service](#as-a-service)).
 

@@ -46,6 +46,13 @@ jobs:
         run: |
           go test ./match -run '^$' -fuzz '^FuzzAssign$' -fuzztime 30s
           go test ./city -run '^$' -fuzz '^FuzzDecode$' -fuzztime 30s
+      - name: Show any input a fuzzer failed on
+        if: failure()
+        run: |
+          # As annotations, which anyone can read; the log needs a signed-in account.
+          for f in $(git ls-files --others --exclude-standard -- '*/testdata/fuzz/*'); do
+            echo "::error title=Failing input ${f}::$(head -c 4000 "$f" | sed -e 's/%/%25/g' | tr '\r\n' '  ')"
+          done
       - name: Benchmarks
         run: |
           go test ./city ./match ./sim -run '^$' -bench . -benchtime 2s | tee bench.txt

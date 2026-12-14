@@ -205,9 +205,25 @@ func Decode(data []byte) (*City, error) {
 		}
 		return nil, r.err
 	}
+	// The grid behind Nearest has a cell every 500 m across the whole map, so a
+	// damaged file that puts a junction thousands of kilometres away would
+	// otherwise ask for billions of cells.
+	minX, minY := int64(math.MaxInt32), int64(math.MaxInt32)
+	maxX, maxY := int64(math.MinInt32), int64(math.MinInt32)
+	for _, p := range c.Nodes {
+		minX, maxX = min(minX, int64(p.X)), max(maxX, int64(p.X))
+		minY, maxY = min(minY, int64(p.Y)), max(maxY, int64(p.Y))
+	}
+	if maxX-minX > maxSpan || maxY-minY > maxSpan {
+		return nil, fmt.Errorf("road file spans %d km by %d km, more than %d km", (maxX-minX)/10_000, (maxY-minY)/10_000, maxSpan/10_000)
+	}
 	c.index()
 	return c, nil
 }
+
+// maxSpan is the widest a road file's map may be, each way: 500 km, which keeps
+// the grid under about a million cells (4 MB).
+const maxSpan = 5_000_000 // decimetres
 
 func (c *City) index() {
 	n := len(c.Nodes)

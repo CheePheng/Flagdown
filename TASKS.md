@@ -32,6 +32,12 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
   no console errors, results credited to CI run 49230727567. A first check run failed when the
   visitor's ride gave up in one fleet, a real outcome at 98% busy; the check now accepts it as
   long as one fleet sends a car.
+- CI failed once, on 98c8a22 (run 49232383446): the fuzzer crashed the map decoder. A junction
+  far enough away overflowed the int32 size of the grid behind `Nearest`, and `make` panicked
+  ("makeslice: len out of range"); other distances asked for hundreds of megabytes. `Decode` now
+  refuses a map wider than 500 km either way (`TestDecodeVastMap`, which panics on the old
+  decoder), and a failed fuzz step prints its input as an annotation, which can be read without
+  signing in (the log can't). The real map is unaffected: same golden digest.
 - gRPC: generating code from `.proto` needs a tool. Downloading protoc and running buf (from
   source, `go run`) were both blocked by Claude Code's auto mode, pending the owner's approval
   (2026-12-14). The draft API and buf configs are kept outside the repo until then.
@@ -46,14 +52,10 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 
 ## Next
 
-1. The portfolio entry (below, 7), then the gRPC service once its code generator is approved.
-2. A gRPC dispatch service (`cmd/flagdownd`): the same matcher behind a striped index of free
-   cars, a compare-and-swap claim, a batcher, gRPC health and graceful shutdown; a load test.
-3. Dockerfile and Kubernetes manifests.
-4. GitHub Actions: vet, gofmt, `go test -race`, the `sim` tests as WebAssembly under Node, a fuzz
-   smoke, the benchmarks, `cmd/proof -runs 40` published to the `proof` branch, the image built,
-   and a kind cluster running the load test.
-5. Hosting: an assets-only Worker `flagdown` (wrangler.jsonc, `scripts/deploy.mjs`), deployed from
-   this PC; live checks. The proof the page shows must come from CI on the deployed commit.
-6. Only once 2 to 4 run in CI: say so on the page and in the README.
-7. Portfolio entry in `../WebsiteShowcase` (its own CLAUDE.md), with the owner's approval.
+1. A gRPC dispatch service (`cmd/flagdownd`), once its code generator is approved: the same
+   matcher behind a lock-free table of cars, a compare-and-swap claim, a batcher, gRPC health and
+   graceful shutdown; a load test.
+2. Dockerfile and Kubernetes manifests.
+3. CI: the image built, and a kind cluster running the load test.
+4. Only once 1 to 3 run in CI: say so on the page, in the README and in the portfolio entry
+   (`../WebsiteShowcase/integrations/flagdown/meta.ts`, and the CV line in `../WebsiteShowcase/cv`).

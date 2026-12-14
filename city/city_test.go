@@ -1,6 +1,8 @@
 package city
 
 import (
+	"encoding/binary"
+	"math"
 	"math/rand/v2"
 	"testing"
 )
@@ -131,9 +133,49 @@ func TestPointAt(t *testing.T) {
 	}
 }
 
+// roadFile writes a road file holding the given junctions and one two-way road
+// from the first to the second.
+func roadFile(nodes ...Point) []byte {
+	b := binary.AppendUvarint([]byte("FLGD"), 1)
+	b = binary.LittleEndian.AppendUint64(b, math.Float64bits(1.4))
+	b = binary.LittleEndian.AppendUint64(b, math.Float64bits(103.8))
+	b = binary.AppendUvarint(b, uint64(len(nodes)))
+	var x, y int64
+	for _, p := range nodes {
+		b = binary.AppendVarint(b, int64(p.X)-x)
+		b = binary.AppendVarint(b, int64(p.Y)-y)
+		x, y = int64(p.X), int64(p.Y)
+	}
+	b = binary.AppendUvarint(b, 1) // road pieces
+	b = binary.AppendUvarint(b, 0) // from
+	b = binary.AppendUvarint(b, 1) // to
+	b = append(b, 0, 0)            // class, flags
+	b = binary.AppendUvarint(b, 100)
+	return binary.AppendUvarint(b, 0) // shape points between
+}
+
+func TestDecodeVastMap(t *testing.T) {
+	c, err := Decode(roadFile(Point{0, 0}, Point{4_000_000, -4_000_000}))
+	if err != nil {
+		t.Fatalf("a map 400 km across: %v", err)
+	}
+	if got := c.Nearest(Point{3_900_000, -3_900_000}, nil); got != 1 {
+		t.Errorf("nearest junction %d, want 1", got)
+	}
+	// A damaged file can put a junction anywhere. Before the limit, the grid's
+	// size overflowed for the last two: the decoder panicked on the first and
+	// set aside hundreds of megabytes for the second.
+	for _, far := range []Point{{6_000_000, 0}, {0, -6_000_000}, {231_700_000, 231_700_000}, {math.MaxInt32, math.MinInt32}} {
+		if _, err := Decode(roadFile(Point{0, 0}, far)); err == nil {
+			t.Errorf("decoded a map reaching %v", far)
+		}
+	}
+}
+
 func FuzzDecode(f *testing.F) {
 	f.Add(jbsg[:300])
 	f.Add([]byte("FLGD\x01"))
+	f.Add(roadFile(Point{0, 0}, Point{4_000_000, -4_000_000}))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		c, err := Decode(data)
 		if err == nil && (len(c.Nodes) == 0 || len(c.Segs) == 0) {

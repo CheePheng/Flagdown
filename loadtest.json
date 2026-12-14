@@ -1,8 +1,8 @@
 {
-  "commit": "5c85706724fff46f00381f05f108de42bfd87e29",
-  "run_url": "https://github.com/CheePheng/Flagdown/actions/runs/49245816661",
+  "commit": "592f9bbb20106fc95f4c49d04ad3eec3a0dd7355",
+  "run_url": "https://github.com/CheePheng/Flagdown/actions/runs/49247421631",
   "kubernetes": "v1.37.0",
-  "machine": "4 CPUs, 15 GB",
+  "machine": "4 CPUs and 15 GB of memory",
   "nearest": {
     "config": {
       "cars": 4000,
@@ -18,7 +18,7 @@
       "assigned": 6000,
       "gave_up": 0,
       "cancelled": 0,
-      "conflicts": 0,
+      "conflicts": 1,
       "rounds": 0,
       "round_mean_ms": 0,
       "cars_free": 4000,
@@ -31,29 +31,29 @@
     "errors": {},
     "cars_sent_to_a_second_rider": 0,
     "trips_finished": 6000,
-    "car_updates": 66369,
+    "car_updates": 66598,
     "ride_ms": {
       "n": 6000,
-      "p50": 0.67,
-      "p90": 1.231,
-      "p99": 1.828,
-      "max": 21743.699
+      "p50": 0.991,
+      "p90": 1.801,
+      "p99": 2.545,
+      "max": 21743.277
     },
     "pickup_ms": {
       "n": 6000,
-      "p50": 70600,
-      "p90": 210401,
-      "p99": 433361,
-      "max": 594312
+      "p50": 71545,
+      "p90": 211237,
+      "p99": 428879,
+      "max": 594550
     },
     "car_update_ms": {
-      "n": 66369,
-      "p50": 0.134,
-      "p90": 0.215,
-      "p99": 1.415,
-      "max": 50.747
+      "n": 66598,
+      "p50": 0.204,
+      "p90": 0.344,
+      "p99": 2.316,
+      "max": 53.605
     },
-    "rides_per_second_requested": 100.01563917712284,
+    "rides_per_second_requested": 100.01538820427064,
     "failures": null
   },
   "together": {
@@ -68,45 +68,45 @@
     "server": {
       "strategy": "together",
       "requests": 6000,
-      "assigned": 5999,
-      "gave_up": 1,
+      "assigned": 6000,
+      "gave_up": 0,
       "cancelled": 0,
-      "conflicts": 21,
-      "rounds": 36,
-      "round_mean_ms": 12.009333333333334,
+      "conflicts": 26,
+      "rounds": 35,
+      "round_mean_ms": 14.226228571428571,
       "cars_free": 4000,
       "cars_busy": 0,
       "waiting": 0
     },
     "rides_requested": 6000,
-    "rides_assigned": 5999,
-    "rides_without_car": 1,
+    "rides_assigned": 6000,
+    "rides_without_car": 0,
     "errors": {},
     "cars_sent_to_a_second_rider": 0,
-    "trips_finished": 5999,
-    "car_updates": 75633,
+    "trips_finished": 6000,
+    "car_updates": 72514,
     "ride_ms": {
-      "n": 5999,
-      "p50": 1023.058,
-      "p90": 1829.007,
-      "p99": 2009.775,
-      "max": 22080.847
+      "n": 6000,
+      "p50": 1022.954,
+      "p90": 1828.022,
+      "p99": 2012.535,
+      "max": 23421.561
     },
     "pickup_ms": {
-      "n": 5999,
-      "p50": 68301,
-      "p90": 207821,
-      "p99": 426593,
+      "n": 6000,
+      "p50": 67655,
+      "p90": 204335,
+      "p99": 422820,
       "max": 598987
     },
     "car_update_ms": {
-      "n": 75633,
-      "p50": 0.131,
-      "p90": 0.196,
-      "p99": 1.452,
-      "max": 25.287
+      "n": 72514,
+      "p50": 0.204,
+      "p90": 0.317,
+      "p99": 1.931,
+      "max": 34.713
     },
-    "rides_per_second_requested": 100.01536379343223,
+    "rides_per_second_requested": 100.01603972731593,
     "failures": null
   }
 }

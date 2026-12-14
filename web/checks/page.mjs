@@ -58,6 +58,13 @@ const busyPixels = (page) =>
 
   const rows = await page.$$eval("#results tbody tr", (r) => r.length);
   ok(rows === 3, `test results show three kinds of hour (${rows})`);
+  if (await page.isVisible("#service")) {
+    const service = await page.$$eval("#service tbody tr", (r) => r.map((tr) => [...tr.cells].map((c) => c.textContent.trim())));
+    const twice = service.find((r) => /second rider/.test(r[0]));
+    ok(service.length === 6 && twice?.slice(1).every((v) => v === "0"), `the service's load test shows, and no car went to a second rider (${twice})`);
+  } else {
+    ok(true, "no load test from CI here, so the service section is left out");
+  }
 
   // A visitor's ride: tap near the middle of Singapore.
   const box = await page.$eval("#map", (c) => c.getBoundingClientRect().toJSON());

@@ -100,6 +100,8 @@
 
       <section id="results" class="band results"></section>
 
+      <section id="service" class="band results service"></section>
+
       <section id="engineers" class="band engineers">
         <h2>For engineers</h2>
         <ul>
@@ -128,6 +130,11 @@
           <li>
             <strong>Matching together</strong> is an assignment problem, solved with the Hungarian method. A rider can also wait for the next round, priced
             so that long waits count for more. When riders outnumber cars it solves the problem turned around, so its cost follows the smaller side.
+          </li>
+          <li>
+            <strong>Also a service.</strong> The same dispatcher runs as a gRPC service (<code>cmd/flagdownd</code>): one matcher goroutine, searches on a
+            fixed pool, and each car's state in one atomic word, so sending a car can't race with it moving or going offline. Health checks, a drain on
+            shutdown that answers riders still waiting, a distroless container and Kubernetes manifests.
           </li>
           <li>
             <strong>Tests</strong> check the matcher against brute force on thousands of random cases and by fuzzing, cross-check the two route searches,

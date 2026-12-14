@@ -15,6 +15,9 @@ farther away. Matching everyone at once avoids most of those long, empty drives.
 The page runs the engine in your browser as WebAssembly. You can call a ride and watch both
 fleets send you a car: **https://flagdown.doctorwilddoctorwild.workers.dev**
 
+The same dispatcher also runs as a gRPC service, which CI puts in a container and load-tests in
+Kubernetes on every push ([as a service](#as-a-service)).
+
 ## Results
 
 Each run measures 60 minutes, after 60 minutes for the city to settle, with 600 cars in each fleet
@@ -58,6 +61,53 @@ On the author's PC (Go 1.27.5, `go test -bench .`): a rider's search takes 0.38 
 7,159 junctions; one matching round of 60 riders and 120 cars 0.04 ms; a minute of rush hour with
 both fleets 21 ms.
 
+## As a service
+
+The dispatcher also runs as a gRPC service that many callers use at once
+([`proto/flagdown/v1/dispatch.proto`](proto/flagdown/v1/dispatch.proto)): cars report where they
+are (`UpdateCar`, `FinishTrip`), riders ask for a car (`RequestRide`), and `Stats` counts what it
+has done.
+
+- **No car sent twice** (`dispatch/`): each car's state (its junction, trip number and status) is
+  one 64-bit word, changed only by compare-and-swap. The matcher claims a car only if it is still
+  exactly as it saw it, so a claim can't race with the car moving, going offline or being claimed
+  by anyone else. A rider who gives up and an answer that arrives race on one more compare-and-swap,
+  so no car goes to someone who has left, and a car sent just as its caller's deadline passes is
+  freed again.
+- **One matcher, many searches**: a single goroutine owns the queue of waiting riders and runs
+  either way of dispatching, with the same solver as the simulation. The searches it needs run as
+  requests arrive, on a fixed pool (one per CPU), so memory stays flat; past `-max-waiting`
+  requests in hand, new ones get `RESOURCE_EXHAUSTED`.
+- **Server** (`cmd/flagdownd`): gRPC health checks and reflection. On SIGTERM it fails its health
+  check, answers waiting riders with `UNAVAILABLE` so they can ask again, and drains.
+- **Container and cluster** (`Dockerfile`, `deploy/k8s/`): a distroless image that runs as a
+  non-root user, with base images pinned by digest; Deployments with gRPC probes, a read-only root
+  filesystem and no added privileges. One replica each, on purpose: a dispatcher keeps the city in
+  memory, so two would each see half of it. Growing past one means splitting the city into regions.
+- **Load test** (`cmd/loadtest`): an open loop of riders and car position reports that keeps its
+  own record of which cars are on a trip, so it would see a car sent to a second rider. It also
+  fails if any call fails or a car is left busy at the end.
+
+On every push, CI builds the image, starts both dispatchers in a Kubernetes cluster (kind) and
+load-tests them at once, for 60 seconds each: 4,000 cars reporting where they are every 4 seconds
+and 100 riders a second asking for a car. Measured by GitHub Actions on 14 December 2026
+([run 49245816661](https://github.com/CheePheng/Flagdown/actions/runs/49245816661), commit
+5c85706, Kubernetes v1.37.0 on a runner with 4 CPUs and 15 GB of memory). CI measures again on
+every push to `main`; the latest report is `loadtest.json` on the
+[`proof` branch](https://github.com/CheePheng/Flagdown/blob/proof/loadtest.json).
+
+| | Nearest car | Matched together |
+|---|---|---|
+| Riders who asked | 6,000 | 6,000 |
+| Riders who got a car | 6,000 | 5,999 |
+| Cars sent to a second rider | 0 | 0 |
+| Time to an answer, median | 0.7 ms | 1.0 s |
+| Time to an answer, slowest 1 in 100 | 1.8 ms | 2.0 s |
+| Car reporting its position, slowest 1 in 100 | 1.4 ms | 1.5 ms |
+
+Matching together answers at its next round, every 2 seconds, so its riders hear back about a
+second later.
+
 ## Run it
 
 Needs Go 1.27 and Node (tested with Node 26).
@@ -73,6 +123,27 @@ npm run check                 # browser checks against the preview (installed Ed
 
 `scripts/engine.mjs` (run by `dev` and `build`) saves the start city, builds the engine to
 WebAssembly and takes the results from CI when it can, otherwise it measures them locally.
+
+The service:
+
+```sh
+go run ./cmd/flagdownd -strategy together   # gRPC on :50051 (-strategy nearest for the other way)
+go run ./cmd/loadtest -duration 30s         # in a second terminal: cars and riders against it
+```
+
+In Kubernetes, as CI runs it (needs Docker, kind and kubectl):
+
+```sh
+docker build -t flagdown:local .
+kind create cluster && kind load docker-image flagdown:local
+kubectl apply -f deploy/k8s/flagdownd.yaml
+kubectl -n flagdown rollout status deployment/flagdownd-together
+kubectl apply -f deploy/k8s/loadtest.yaml
+kubectl -n flagdown logs -f job/loadtest-together
+```
+
+After changing `proto/`, regenerate `gen/` with
+`go run github.com/bufbuild/buf/cmd/buf@v1.76.0 generate`; CI checks the two match.
 
 ## Credits
 

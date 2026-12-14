@@ -1,7 +1,7 @@
 // Deploys the page to Cloudflare (the assets-only Worker in wrangler.jsonc) and checks it live.
 //
 // It refuses unless the tree is committed and pushed, and CI's results (the proof branch) were
-// measured on this engine: the commit they name must have the same engine code as HEAD.
+// measured on this code: the commit they name must have the same engine and service code as HEAD.
 import { execFileSync, execSync } from "node:child_process";
 import { rmSync } from "node:fs";
 
@@ -24,8 +24,16 @@ try {
   fail(`CI's results are for ${proof.commit.slice(0, 7)} and the engine has changed since: wait for CI on this commit`);
 }
 console.log(`results from CI run ${proof.run_url} (commit ${proof.commit.slice(0, 7)})`);
+const loadtest = JSON.parse(git("show", "origin/proof:loadtest.json"));
+try {
+  execFileSync("git", ["diff", "--quiet", loadtest.commit, "HEAD", "--", "city", "match", "dispatch", "gen", "cmd/flagdownd", "cmd/loadtest", "deploy", "Dockerfile", "go.mod"]);
+} catch {
+  fail(`CI's load test is for ${loadtest.commit.slice(0, 7)} and the service has changed since: wait for CI on this commit`);
+}
 
-rmSync("web/src/generated/proof.json", { force: true }); // the build takes it from the proof branch
+// The build takes both from the proof branch.
+rmSync("web/src/generated/proof.json", { force: true });
+rmSync("web/src/generated/loadtest.json", { force: true });
 run("npm run build");
 run("npx wrangler deploy");
 

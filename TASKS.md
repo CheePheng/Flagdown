@@ -51,7 +51,14 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
   with its own ledger of cars on a trip), `Dockerfile`, `deploy/k8s`, and CI jobs for buf and
   for kind. The owner approved one run of buf, which generated `gen/`; CI now checks `gen/`
   matches the `.proto`. Locally, on this PC: 200 rides a second with 8,000 cars on each strategy,
-  no car sent twice. Nothing is claimed on the page, README or portfolio until CI runs it.
+  no car sent twice.
+- CI green on 5c85706 (run 49245816661), every job including the new ones: in kind (Kubernetes
+  v1.37.0, 4 CPUs), 60 s of 4,000 cars and 100 riders a second against each strategy at once.
+  Nearest: 6,000 of 6,000 rides, answer median 0.67 ms, p99 1.8 ms. Together: 5,999 of 6,000
+  (one gave up with no car in reach), median 1.0 s, p99 2.0 s (it answers at the next 2 s round),
+  12 ms a round. No car sent twice, no failed call, no car left busy. The simulation's results
+  are unchanged. The publish job now writes `proof.json` and `loadtest.json` together, only
+  when both jobs pass.
 
 ## Owner decisions
 
@@ -63,7 +70,5 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 
 ## Next
 
-1. CI green with the cluster job (the image built, kind, both load tests, results on the proof
-   branch as `loadtest.json`).
-2. Only once 1 runs in CI: say so on the page, in the README and in the portfolio entry
+1. Now that it runs in CI: say so on the page, in the README and in the portfolio entry
    (`../WebsiteShowcase/integrations/flagdown/meta.ts`, and the CV line in `../WebsiteShowcase/cv`).

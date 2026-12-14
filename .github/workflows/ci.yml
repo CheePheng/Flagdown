@@ -79,7 +79,7 @@ jobs:
 
   page:
     name: Page build and browser checks
-    needs: proof
+    needs: [proof, cluster]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -93,6 +93,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: proof
+          path: web/src/generated
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: loadtest
           path: web/src/generated
       - run: npm ci
       - name: Build
@@ -174,7 +178,7 @@ jobs:
             --arg commit "$GITHUB_SHA" \
             --arg run_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --arg kubernetes "$(kubectl version -o json | jq -r .serverVersion.gitVersion)" \
-            --arg machine "$(nproc) CPUs, $(free -g | awk '/^Mem:/ {print $2}') GB" \
+            --arg machine "$(nproc) CPUs and $(free -g | awk '/^Mem:/ {print $2}') GB of memory" \
             '{commit: $commit, run_url: $run_url, kubernetes: $kubernetes, machine: $machine, nearest: $nearest[0], together: $together[0]}' > loadtest.json
           summary='def row(name; f): "| \(name) | \(.nearest | f) | \(.together | f) |";
             "| | nearest car | matched together |", "|---|---|---|",

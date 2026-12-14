@@ -1,11 +1,13 @@
 // Builds the Go engine for the page: engine.wasm and Go's wasm_exec.js into
-// web/src/generated/, plus the test results (proof.json) the page shows.
+// web/src/generated/, plus the test results the page shows: proof.json (the
+// simulation) and loadtest.json (the service in Kubernetes).
 // First it saves the city the page opens on (cmd/snapshot), which the engine
 // embeds.
 //
 // The results come from CI when they can: the "proof" branch holds the latest
 // report CI made on main. Without it (before the first push, or offline) the
-// proof is run here and the page says it was measured locally.
+// proof is run here and the page says it was measured locally. The load test
+// needs a cluster, so without CI's the page leaves that section out.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -54,5 +56,16 @@ if (process.argv.includes("--local-proof") || !existsSync(proof)) {
   } else {
     run(["run", "./cmd/proof", "-runs", "16", "-out", proof]);
     console.log("proof.json measured locally");
+  }
+}
+
+const loadtest = join(out, "loadtest.json");
+if (!existsSync(loadtest)) {
+  try {
+    execFileSync("git", ["fetch", "--quiet", "origin", "proof"], { cwd: root, stdio: "ignore", env: { ...process.env, GCM_INTERACTIVE: "never" } });
+    writeFileSync(loadtest, execFileSync("git", ["show", "FETCH_HEAD:loadtest.json"], { cwd: root, stdio: ["ignore", "pipe", "ignore"] }));
+    console.log("loadtest.json taken from CI (the proof branch)");
+  } catch {
+    console.log("no load test from CI yet: the page leaves that section out");
   }
 }

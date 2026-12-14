@@ -4,6 +4,7 @@ import type { FromWorker, ToWorker } from "./engine.worker";
 import proof from "./generated/proof.json";
 import { MapView, parseFrame, parseRoads } from "./map";
 import { clock, renderResults, type Proof } from "./results";
+import { renderService, type LoadTest } from "./service";
 
 const SPEED = 40; // seconds of city time per real second
 
@@ -197,4 +198,12 @@ if (p.scenarios?.length) {
   $("#junctions").textContent = p.junctions.toLocaleString("en-GB");
 } else {
   $("#results").hidden = true;
+}
+
+// The service's load test, when CI has published one (there is none before the first run).
+const [loadtest] = Object.values(import.meta.glob<LoadTest>("./generated/loadtest.json", { eager: true, import: "default" }));
+if (loadtest?.nearest && loadtest.together) {
+  renderService($("#service"), loadtest);
+} else {
+  $("#service").hidden = true;
 }

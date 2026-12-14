@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package flagdown.v1;
+
+option go_package = "github.com/CheePheng/Flagdown/gen/flagdown/v1;flagdownv1";
+
+// Dispatch pairs riders with cars on the Johor Bahru and Singapore road map.
+service Dispatch {
+  // UpdateCar tells the dispatcher where a car is and whether it is taking
+  // riders. A car that has been sent to a rider stays busy, wherever it
+  // reports from, until FinishTrip.
+  rpc UpdateCar(UpdateCarRequest) returns (UpdateCarResponse);
+
+  // FinishTrip frees a car that was sent to a rider, at the place it reports.
+  rpc FinishTrip(FinishTripRequest) returns (FinishTripResponse);
+
+  // RequestRide asks for a car. It answers once a car is on its way, or with
+  // assigned = false when none could be found within the server's patience.
+  // Cancelling the call or letting its deadline pass withdraws the request.
+  rpc RequestRide(RequestRideRequest) returns (RequestRideResponse);
+
+  // Stats reports the dispatcher's counters since it started.
+  rpc Stats(StatsRequest) returns (StatsResponse);
+}
+
+message Place {
+  double lat = 1;
+  double lon = 2;
+}
+
+message UpdateCarRequest {
+  int32 car_id = 1;
+  Place at = 2;
+  bool available = 3;
+}
+
+message UpdateCarResponse {}
+
+message FinishTripRequest {
+  int32 car_id = 1;
+  Place at = 2;
+}
+
+message FinishTripResponse {}
+
+message RequestRideRequest {
+  Place pickup = 1;
+}
+
+message RequestRideResponse {
+  bool assigned = 1;
+  int32 car_id = 2;
+  // Driving time from the car to the pickup, in milliseconds.
+  int32 pickup_ms = 3;
+  // Time from the request arriving to this answer, in milliseconds.
+  int32 waited_ms = 4;
+}
+
+message StatsRequest {}
+
+message StatsResponse {
+  string strategy = 1;
+  int64 requests = 2;
+  int64 assigned = 3;
+  int64 gave_up = 4;
+  int64 cancelled = 5;
+  // Claims that lost a race for a car to another claim or to the car itself.
+  int64 conflicts = 6;
+  int64 rounds = 7;
+  int64 round_micros = 8;
+  int32 cars_free = 9;
+  int32 cars_busy = 10;
+  int32 waiting = 11;
+}

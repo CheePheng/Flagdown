@@ -1,0 +1,167 @@
+# Two dispatchers side by side, one per strategy, each behind its own Service.
+#
+# Each runs as a single replica on purpose: a dispatcher keeps where every car
+# is and who is waiting in memory, so two copies would each see half the city
+# and could send the same car twice between them. Growing past one means
+# splitting the city into regions with a dispatcher each, not adding replicas.
+# For the same reason a new version replaces the old (Recreate) rather than
+# running beside it; the old one answers its waiting riders as it stops.
+#
+# The image is built locally and loaded into the cluster (CI uses kind):
+#   docker build -t flagdown:local . && kind load docker-image flagdown:local
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flagdown
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flagdownd-nearest
+  namespace: flagdown
+  labels:
+    app.kubernetes.io/name: flagdownd
+    app.kubernetes.io/instance: nearest
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flagdownd
+      app.kubernetes.io/instance: nearest
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: flagdownd
+        app.kubernetes.io/instance: nearest
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20 # the server drains for at most 10 s
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: flagdownd
+          image: flagdown:local
+          imagePullPolicy: IfNotPresent
+          args: ["-strategy=nearest"]
+          ports:
+            - name: grpc
+              containerPort: 50051
+          readinessProbe:
+            grpc:
+              port: 50051
+              service: flagdown.v1.Dispatch
+            periodSeconds: 5
+          livenessProbe:
+            grpc:
+              port: 50051
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "2" # Go reads this limit and runs on two threads
+              memory: 1Gi # requests in hand are capped (-max-waiting), so memory is too
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flagdownd-nearest
+  namespace: flagdown
+spec:
+  selector:
+    app.kubernetes.io/name: flagdownd
+    app.kubernetes.io/instance: nearest
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: grpc
+      appProtocol: kubernetes.io/h2c
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flagdownd-together
+  namespace: flagdown
+  labels:
+    app.kubernetes.io/name: flagdownd
+    app.kubernetes.io/instance: together
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flagdownd
+      app.kubernetes.io/instance: together
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: flagdownd
+        app.kubernetes.io/instance: together
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20 # the server drains for at most 10 s
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: flagdownd
+          image: flagdown:local
+          imagePullPolicy: IfNotPresent
+          args: ["-strategy=together"]
+          ports:
+            - name: grpc
+              containerPort: 50051
+          readinessProbe:
+            grpc:
+              port: 50051
+              service: flagdown.v1.Dispatch
+            periodSeconds: 5
+          livenessProbe:
+            grpc:
+              port: 50051
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "2" # Go reads this limit and runs on two threads
+              memory: 1Gi # requests in hand are capped (-max-waiting), so memory is too
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flagdownd-together
+  namespace: flagdown
+spec:
+  selector:
+    app.kubernetes.io/name: flagdownd
+    app.kubernetes.io/instance: together
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: grpc
+      appProtocol: kubernetes.io/h2c

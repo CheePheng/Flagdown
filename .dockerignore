@@ -1,0 +1,12 @@
+# Only what the two binaries are built from.
+*
+!go.mod
+!go.sum
+!city/
+!match/
+!dispatch/
+!gen/
+!cmd/flagdownd/
+!cmd/loadtest/
+**/*_test.go
+**/testdata/

@@ -45,11 +45,13 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
   section, Go among the languages, and second in the CV's projects (public and private copies,
   still two pages). Checked live: the Integrations checks pass, and a tap on the map inside the
   portfolio's viewer calls a ride that both fleets answer, at 1440 and 390 wide.
-- gRPC: generating code from `.proto` needs a tool. Downloading protoc and running buf (from
-  source, `go run`) were both blocked by Claude Code's auto mode, pending the owner's approval
-  (2026-12-14). The draft API (`proto/flagdown/v1/dispatch.proto`, `buf.yaml`, `buf.gen.yaml`)
-  is in the working tree, uncommitted, until the code can be generated; `scripts/deploy.mjs`
-  refuses to deploy while it is (commit it or move it aside first).
+- gRPC service written (2026-12-14): `dispatch` (the dispatcher: one atomic word per car, claims
+  by compare-and-swap, one matcher goroutine, a fixed pool of searchers), `cmd/flagdownd` (gRPC,
+  health, reflection, drains on SIGTERM), `cmd/loadtest` (an open loop of riders and car pings
+  with its own ledger of cars on a trip), `Dockerfile`, `deploy/k8s`, and CI jobs for buf and
+  for kind. The owner approved one run of buf, which generated `gen/`; CI now checks `gen/`
+  matches the `.proto`. Locally, on this PC: 200 rides a second with 8,000 cars on each strategy,
+  no car sent twice. Nothing is claimed on the page, README or portfolio until CI runs it.
 
 ## Owner decisions
 
@@ -61,10 +63,7 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 
 ## Next
 
-1. A gRPC dispatch service (`cmd/flagdownd`), once its code generator is approved: the same
-   matcher behind a lock-free table of cars, a compare-and-swap claim, a batcher, gRPC health and
-   graceful shutdown; a load test.
-2. Dockerfile and Kubernetes manifests.
-3. CI: the image built, and a kind cluster running the load test.
-4. Only once 1 to 3 run in CI: say so on the page, in the README and in the portfolio entry
+1. CI green with the cluster job (the image built, kind, both load tests, results on the proof
+   branch as `loadtest.json`).
+2. Only once 1 runs in CI: say so on the page, in the README and in the portfolio entry
    (`../WebsiteShowcase/integrations/flagdown/meta.ts`, and the CV line in `../WebsiteShowcase/cv`).

@@ -256,7 +256,7 @@ func (w *World) Step() {
 // Call adds the visitor's own ride at the street corner nearest to p and
 // returns its ID.
 func (w *World) Call(p city.Point) int32 {
-	from := w.City.Nearest(p, func(n int32) bool { return pickupOK(w.City, n) })
+	from := w.City.Nearest(p, w.City.Kerbside)
 	r := w.addRider(from, w.destination(from), w.Now, true)
 	w.mine[r.ID] = r
 	return r.ID

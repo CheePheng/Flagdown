@@ -55,26 +55,6 @@ type places struct {
 	total int64
 }
 
-// pickupOK says whether a rider can stand at a junction: on a street, not an
-// expressway, a slip road or a border bridge.
-func pickupOK(c *city.City, n int32) bool {
-	ok := func(e city.Edge) bool {
-		s := c.Seg(e)
-		return s.Class != city.Motorway && s.Class != city.Link && !s.Border
-	}
-	for _, e := range c.Out(n) {
-		if ok(e) {
-			return true
-		}
-	}
-	for _, e := range c.In(n) {
-		if ok(e) {
-			return true
-		}
-	}
-	return false
-}
-
 func newDemand(c *city.City) demand {
 	const radius = int64(25_000) // decimetres: each busy place pulls within 2.5 km
 	spots := make([]city.Point, len(hotspots))
@@ -83,7 +63,7 @@ func newDemand(c *city.City) demand {
 	}
 	var d demand
 	for n := range c.Nodes {
-		if !pickupOK(c, int32(n)) {
+		if !c.Kerbside(int32(n)) {
 			continue
 		}
 		w := int64(100)

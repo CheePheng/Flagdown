@@ -1,0 +1,101 @@
+# The load test, once against each dispatcher, at the same time: 4,000 cars
+# reporting where they are every 4 s (1,000 updates a second) and 100 riders
+# a second asking for a car, for a minute. It fails if a car is ever sent to a
+# second rider during a trip, if a call fails, or if a car is left busy.
+# The report is the line starting FLAGDOWN-REPORT in each Job's log.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadtest-nearest
+  namespace: flagdown
+  labels:
+    app.kubernetes.io/name: loadtest
+    app.kubernetes.io/instance: nearest
+spec:
+  backoffLimit: 0 # a failed run is a finding, not something to retry
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: loadtest
+        app.kubernetes.io/instance: nearest
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: loadtest
+          image: flagdown:local
+          imagePullPolicy: IfNotPresent
+          command: ["/loadtest"]
+          args:
+            - -addr=flagdownd-nearest:50051
+            - -cars=4000
+            - -rate=100
+            - -duration=60s
+            - -trip=30s
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadtest-together
+  namespace: flagdown
+  labels:
+    app.kubernetes.io/name: loadtest
+    app.kubernetes.io/instance: together
+spec:
+  backoffLimit: 0 # a failed run is a finding, not something to retry
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: loadtest
+        app.kubernetes.io/instance: together
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: loadtest
+          image: flagdown:local
+          imagePullPolicy: IfNotPresent
+          command: ["/loadtest"]
+          args:
+            - -addr=flagdownd-together:50051
+            - -cars=4000
+            - -rate=100
+            - -duration=60s
+            - -trip=30s
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

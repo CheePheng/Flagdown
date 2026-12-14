@@ -1,0 +1,13 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+  except:
+    # The service is flagdown.v1.Dispatch, not DispatchService: the package
+    # already says what it is, and the Go names read better without it.
+    - SERVICE_SUFFIX
+breaking:
+  use:
+    - FILE

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flagdown: why a ride app doesn't always send the nearest car</title>
+    <meta name="description" content="A ride-hailing dispatch engine in Go, running live on the roads of Johor Bahru and Singapore: the nearest car against matching everyone together." />
+    <meta name="theme-color" content="#0b1113" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='26' height='14' rx='5' fill='%23f6b73c'/%3E%3Crect x='9' y='14' width='14' height='4' rx='2' fill='%230b1113'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./"><span class="roof" aria-hidden="true"></span>Flagdown</a>
+      <nav aria-label="Page">
+        <a href="#how">How it works</a>
+        <a href="#results">Test results</a>
+        <a href="https://github.com/CheePheng/Flagdown">Code</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="stage" aria-label="Live city">
+        <div class="intro">
+          <h1>The nearest car isn't always the one to send.</h1>
+          <p class="lede">
+            The same 600 cars and the same riders, on the real roads of Johor Bahru and Singapore, dispatched two ways at once. Watch which way gets
+            people picked up sooner.
+          </p>
+          <p class="cta"><span class="pin" aria-hidden="true"></span>Tap the map to call a ride.</p>
+        </div>
+
+        <div class="mapwrap">
+          <canvas id="map" role="img" aria-label="Live map of Johor Bahru and Singapore with cars and riders. Tap to call a ride."></canvas>
+          <div class="tools">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="reset" hidden>Whole map</button>
+            <button type="button" id="pause" aria-pressed="false">Pause</button>
+          </div>
+          <div class="ride" id="ride" hidden>
+            <p class="ride-title">Your ride</p>
+            <p><span>Nearest car</span><b id="ride-0"></b></p>
+            <p><span>Match together</span><b id="ride-1"></b></p>
+          </div>
+          <p class="sr-only" id="ride-live" aria-live="polite"></p>
+          <ul class="legend" aria-label="Map key">
+            <li><i class="k-free"></i>Free car</li>
+            <li><i class="k-going"></i>On its way to a rider</li>
+            <li><i class="k-busy"></i>Carrying a rider</li>
+            <li><i class="k-wait"></i>Waiting for a car</li>
+          </ul>
+          <p class="zoomhint">City time runs 40 times faster. Ctrl + scroll to zoom.</p>
+          <div class="loading" id="loading">Starting the city…</div>
+        </div>
+
+        <div class="controls">
+          <div class="board">
+            <p class="window">Last 10 minutes of city time</p>
+            <button type="button" class="way" data-fleet="0" aria-pressed="true"><b>Nearest car</b><small>Closest free car, at once</small></button>
+            <button type="button" class="way" data-fleet="1" aria-pressed="false"><b>Match together</b><small>Everyone waiting, every 2 s</small></button>
+            <span class="k">Average wait</span><span class="v" data-f="0" data-m="wait">–</span><span class="v" data-f="1" data-m="wait">–</span>
+            <span class="k">Gave up waiting</span><span class="v" data-f="0" data-m="gave">–</span><span class="v" data-f="1" data-m="gave">–</span>
+            <span class="k">Driven empty per pickup</span><span class="v" data-f="0" data-m="empty">–</span><span class="v" data-f="1" data-m="empty">–</span>
+          </div>
+          <p class="switch-note">Select a column to show that way on the map.</p>
+          <p class="hint" id="hint"></p>
+          <fieldset class="events">
+            <legend>What's happening in the city</legend>
+            <button type="button" class="chip" data-cond="rush" aria-pressed="true">Rush hour</button>
+            <button type="button" class="chip" data-cond="rain" aria-pressed="false">Rain</button>
+            <button type="button" class="chip" data-cond="jam" aria-pressed="false">Causeway jam</button>
+          </fieldset>
+          <button type="button" class="link" id="call-random">Call a ride for me</button>
+        </div>
+      </section>
+
+      <section id="how" class="band">
+        <h2>What you're watching</h2>
+        <div class="cols">
+          <div>
+            <h3>Every dot is a car</h3>
+            <p>Grey cars are free. Amber cars are driving to someone, along the line drawn to them. Green cars have a passenger. Red dots are people waiting for a car.</p>
+          </div>
+          <div>
+            <h3>The catch with the nearest car</h3>
+            <p>
+              For one rider, the nearest car is the obvious choice. But when cars are scarce it is often the car the next rider needed, and that rider then
+              gets one from much farther away. Matching everyone waiting at once avoids most of those long, empty drives.
+            </p>
+          </div>
+          <div>
+            <h3>When it matters</h3>
+            <p>
+              With plenty of free cars, both ways send the same cars. The gap opens when cars run short: rush hour, rain, a jam at the border. Shorter
+              empty drives then free cars sooner for the riders still waiting.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="band results"></section>
+
+      <section id="engineers" class="band engineers">
+        <h2>For engineers</h2>
+        <ul>
+          <li>
+            <strong>Go, in your browser.</strong> The dispatch engine is Go, compiled to WebAssembly and running in a Web Worker, so the map stays smooth.
+            Every number on this page comes from it, live.
+          </li>
+          <li>
+            <strong>The same city everywhere.</strong> Time is whole milliseconds and distance whole decimetres, with a seeded random source and portable
+            maths. A test pins a 20-minute city (rush hour, rain, a border jam and a visitor's ride) to one digest, and CI runs it natively and as WebAssembly.
+          </li>
+          <li>
+            <strong>It opens mid-rush.</strong> The gap takes about an hour of city time to open, so when the site is built the engine plays 90 minutes of
+            rush hour and saves the whole city, and your browser carries on from there. A test checks that a loaded city plays on exactly as one that never
+            stopped.
+          </li>
+          <li>
+            <strong>Real roads.</strong> <span id="junctions">48,651</span> junctions from OpenStreetMap, kept to the part where every place can reach every
+            other, in an 840 KB file built into the engine. The Causeway and the Second Link are found by where they cross the water, and the map build fails
+            if they stop splitting it in two.
+          </li>
+          <li>
+            <strong>One search per rider.</strong> When someone asks, a reverse Dijkstra search from their pickup, cut off at 10 minutes of driving, gives
+            the time from every junction. The time from any free car is then a lookup, so matching rounds need no more searches.
+          </li>
+          <li>
+            <strong>Matching together</strong> is an assignment problem, solved with the Hungarian method. A rider can also wait for the next round, priced
+            so that long waits count for more. When riders outnumber cars it solves the problem turned around, so its cost follows the smaller side.
+          </li>
+          <li>
+            <strong>Tests</strong> check the matcher against brute force on thousands of random cases and by fuzzing, cross-check the two route searches,
+            and check that no car ever carries two riders.
+          </li>
+        </ul>
+        <p><a class="button" href="https://github.com/CheePheng/Flagdown">Read the code on GitHub</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Flagdown is a personal project by <a href="https://portfolio.doctorwilddoctorwild.workers.dev">Ng Chee Pheng</a>. It is a simulation: no real
+        cars, riders or ride company. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+      </p>
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

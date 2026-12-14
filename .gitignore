@@ -1,0 +1,9 @@
+node_modules/
+.cache/
+.wrangler/
+web/dist/
+web/src/generated/
+cmd/engine/start.snap
+*.test
+*.out
+*.prof

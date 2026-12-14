@@ -1,0 +1,225 @@
+{
+  "generated": "2026-12-14T06:57:44Z",
+  "commit": "7ae3b025c71710376194c57587ad4125ed72211f",
+  "run_url": "https://github.com/CheePheng/Flagdown/actions/runs/49230727567",
+  "go_version": "go1.27.5",
+  "runs": 40,
+  "minutes": 60,
+  "warm_up_minutes": 60,
+  "cars_per_fleet": 600,
+  "riders_per_minute_ordinary": 28,
+  "junctions": 48651,
+  "seconds_to_run": 136.6,
+  "scenarios": [
+    {
+      "key": "ordinary",
+      "title": "An ordinary hour",
+      "nearest": {
+        "avg_wait_sec": {
+          "mean": 186.794,
+          "lo": 182.897,
+          "hi": 190.691
+        },
+        "gave_up_share": {
+          "mean": 0.016,
+          "lo": 0.014,
+          "hi": 0.019
+        },
+        "empty_km_per_pickup": {
+          "mean": 2.025,
+          "lo": 1.984,
+          "hi": 2.066
+        },
+        "picked_within_5_min_share": {
+          "mean": 0.806,
+          "lo": 0.795,
+          "hi": 0.816
+        },
+        "riders_per_hour": 1677.8,
+        "picked_per_hour": 1650.325
+      },
+      "together": {
+        "avg_wait_sec": {
+          "mean": 183.551,
+          "lo": 180.329,
+          "hi": 186.774
+        },
+        "gave_up_share": {
+          "mean": 0.017,
+          "lo": 0.014,
+          "hi": 0.019
+        },
+        "empty_km_per_pickup": {
+          "mean": 1.983,
+          "lo": 1.948,
+          "hi": 2.019
+        },
+        "picked_within_5_min_share": {
+          "mean": 0.812,
+          "lo": 0.804,
+          "hi": 0.821
+        },
+        "riders_per_hour": 1677.8,
+        "picked_per_hour": 1650
+      },
+      "wait_change_pct": {
+        "mean": -1.645,
+        "lo": -2.365,
+        "hi": -0.926
+      },
+      "empty_km_change_pct": {
+        "mean": -1.974,
+        "lo": -2.655,
+        "hi": -1.292
+      },
+      "gave_up_change_points": {
+        "mean": 0.018,
+        "lo": -0.035,
+        "hi": 0.071
+      },
+      "together_shorter_wait_runs": 29,
+      "runs": 40,
+      "cars_busy_share": 0.675
+    },
+    {
+      "key": "rush",
+      "title": "Rush hour",
+      "nearest": {
+        "avg_wait_sec": {
+          "mean": 449.979,
+          "lo": 434.91,
+          "hi": 465.049
+        },
+        "gave_up_share": {
+          "mean": 0.116,
+          "lo": 0.107,
+          "hi": 0.125
+        },
+        "empty_km_per_pickup": {
+          "mean": 3.818,
+          "lo": 3.726,
+          "hi": 3.91
+        },
+        "picked_within_5_min_share": {
+          "mean": 0.21,
+          "lo": 0.176,
+          "hi": 0.244
+        },
+        "riders_per_hour": 2017.75,
+        "picked_per_hour": 1782.45
+      },
+      "together": {
+        "avg_wait_sec": {
+          "mean": 323.676,
+          "lo": 318.303,
+          "hi": 329.049
+        },
+        "gave_up_share": {
+          "mean": 0.076,
+          "lo": 0.072,
+          "hi": 0.08
+        },
+        "empty_km_per_pickup": {
+          "mean": 2.904,
+          "lo": 2.856,
+          "hi": 2.952
+        },
+        "picked_within_5_min_share": {
+          "mean": 0.484,
+          "lo": 0.47,
+          "hi": 0.498
+        },
+        "riders_per_hour": 2017.75,
+        "picked_per_hour": 1863.85
+      },
+      "wait_change_pct": {
+        "mean": -27.405,
+        "lo": -29.565,
+        "hi": -25.245
+      },
+      "empty_km_change_pct": {
+        "mean": -23.563,
+        "lo": -25.436,
+        "hi": -21.689
+      },
+      "gave_up_change_points": {
+        "mean": -4.016,
+        "lo": -4.652,
+        "hi": -3.381
+      },
+      "together_shorter_wait_runs": 40,
+      "runs": 40,
+      "cars_busy_share": 0.944
+    },
+    {
+      "key": "rain",
+      "title": "Rush hour in the rain",
+      "nearest": {
+        "avg_wait_sec": {
+          "mean": 517.5,
+          "lo": 516.166,
+          "hi": 518.833
+        },
+        "gave_up_share": {
+          "mean": 0.297,
+          "lo": 0.29,
+          "hi": 0.303
+        },
+        "empty_km_per_pickup": {
+          "mean": 3.365,
+          "lo": 3.355,
+          "hi": 3.374
+        },
+        "picked_within_5_min_share": {
+          "mean": 0.098,
+          "lo": 0.096,
+          "hi": 0.101
+        },
+        "riders_per_hour": 2214.6,
+        "picked_per_hour": 1556.475
+      },
+      "together": {
+        "avg_wait_sec": {
+          "mean": 350.204,
+          "lo": 348.633,
+          "hi": 351.774
+        },
+        "gave_up_share": {
+          "mean": 0.222,
+          "lo": 0.215,
+          "hi": 0.228
+        },
+        "empty_km_per_pickup": {
+          "mean": 2.229,
+          "lo": 2.21,
+          "hi": 2.248
+        },
+        "picked_within_5_min_share": {
+          "mean": 0.421,
+          "lo": 0.417,
+          "hi": 0.426
+        },
+        "riders_per_hour": 2214.6,
+        "picked_per_hour": 1722.7
+      },
+      "wait_change_pct": {
+        "mean": -32.324,
+        "lo": -32.665,
+        "hi": -31.983
+      },
+      "empty_km_change_pct": {
+        "mean": -33.743,
+        "lo": -34.291,
+        "hi": -33.196
+      },
+      "gave_up_change_points": {
+        "mean": -7.502,
+        "lo": -7.752,
+        "hi": -7.253
+      },
+      "together_shorter_wait_runs": 40,
+      "runs": 40,
+      "cars_busy_share": 0.956
+    }
+  ]
+}

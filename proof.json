@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-14T06:57:44Z",
-  "commit": "7ae3b025c71710376194c57587ad4125ed72211f",
-  "run_url": "https://github.com/CheePheng/Flagdown/actions/runs/49230727567",
+  "generated": "2026-12-14T07:12:15Z",
+  "commit": "4838f80bd773b48b9ac67435f3bb87fbb8ca8223",
+  "run_url": "https://github.com/CheePheng/Flagdown/actions/runs/49232727782",
   "go_version": "go1.27.5",
   "runs": 40,
   "minutes": 60,
@@ -9,7 +9,7 @@
   "cars_per_fleet": 600,
   "riders_per_minute_ordinary": 28,
   "junctions": 48651,
-  "seconds_to_run": 136.6,
+  "seconds_to_run": 139.5,
   "scenarios": [
     {
       "key": "ordinary",

@@ -13,19 +13,21 @@ nearest car is often the one the next rider needed, and that rider then gets a c
 farther away. Matching everyone at once avoids most of those long, empty drives.
 
 The page runs the engine in your browser as WebAssembly. You can call a ride and watch both
-fleets send you a car.
+fleets send you a car: **https://flagdown.doctorwilddoctorwild.workers.dev**
 
 ## Results
 
-Each run plays 60 minutes after 60 minutes for the city to settle, with 600 cars in each fleet and a
-different random seed. 16 runs per kind of hour, measured on the author's PC on 14 December 2026
-(`go run ./cmd/proof -runs 16`).
+Each run measures 60 minutes, after 60 minutes for the city to settle, with 600 cars in each fleet
+and a different random seed: 40 runs per kind of hour. Measured by GitHub Actions on 14 December
+2026 ([run 49230727567](https://github.com/CheePheng/Flagdown/actions/runs/49230727567), commit
+7ae3b02). CI measures again on every push to `main` and publishes the report on the
+[`proof` branch](https://github.com/CheePheng/Flagdown/blob/proof/proof.json), which the page shows.
 
 | Hour | Cars busy | Average wait, nearest car | Average wait, matched together | Change (95% range) | Gave up waiting | Driven empty per pickup | Together was faster |
 |---|---|---|---|---|---|---|---|
-| Ordinary | 67% | 3:07 | 3:03 | −1.8% (−3.1 to −0.6) | 1.7% → 1.7% | 2.02 → 1.98 km | 12 of 16 |
-| Rush hour | 94% | 7:18 | 5:20 | −26.2% (−29.9 to −22.4) | 11.0% → 7.6% | 3.74 → 2.88 km | 16 of 16 |
-| Rush hour in the rain | 96% | 8:38 | 5:49 | −32.6% (−33.1 to −32.1) | 30.0% → 22.4% | 3.36 → 2.21 km | 16 of 16 |
+| Ordinary | 68% | 3:07 | 3:04 | −1.6% (−2.4 to −0.9) | 1.6% → 1.7% | 2.02 → 1.98 km | 29 of 40 |
+| Rush hour | 94% | 7:30 | 5:24 | −27.4% (−29.6 to −25.2) | 11.6% → 7.6% | 3.82 → 2.90 km | 40 of 40 |
+| Rush hour in the rain | 96% | 8:38 | 5:50 | −32.3% (−32.7 to −32.0) | 29.7% → 22.2% | 3.37 → 2.23 km | 40 of 40 |
 
 ## How it works
 

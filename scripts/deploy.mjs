@@ -1,0 +1,36 @@
+// Deploys the page to Cloudflare (the assets-only Worker in wrangler.jsonc) and checks it live.
+//
+// It refuses unless the tree is committed and pushed, and CI's results (the proof branch) were
+// measured on this engine: the commit they name must have the same engine code as HEAD.
+import { execFileSync } from "node:child_process";
+import { rmSync } from "node:fs";
+
+const site = "https://flagdown.doctorwilddoctorwild.workers.dev/";
+const env = { ...process.env, GCM_INTERACTIVE: "never", WRANGLER_SEND_METRICS: "false" };
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", env }).trim();
+const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit", env, shell: process.platform === "win32" });
+const fail = (why) => {
+  console.error(`deploy: ${why}`);
+  process.exit(1);
+};
+
+if (git("status", "--porcelain")) fail("commit first: the tree has changes");
+git("fetch", "--quiet", "origin", "main", "proof");
+if (git("rev-parse", "HEAD") !== git("rev-parse", "origin/main")) fail("push first: HEAD is not origin/main");
+const proof = JSON.parse(git("show", "origin/proof:proof.json"));
+try {
+  execFileSync("git", ["diff", "--quiet", proof.commit, "HEAD", "--", "city", "match", "sim", "cmd/proof", "go.mod"]);
+} catch {
+  fail(`CI's results are for ${proof.commit.slice(0, 7)} and the engine has changed since: wait for CI on this commit`);
+}
+console.log(`results from CI run ${proof.run_url} (commit ${proof.commit.slice(0, 7)})`);
+
+rmSync("web/src/generated/proof.json", { force: true }); // the build takes it from the proof branch
+run("npm", ["run", "build"]);
+run("npx", ["wrangler", "deploy"]);
+
+const res = await fetch(site);
+const csp = res.headers.get("content-security-policy") ?? "";
+if (!res.ok || !csp.includes("'wasm-unsafe-eval'")) fail(`live page: ${res.status}, CSP "${csp}"`);
+run("node", ["web/checks/page.mjs", site]);
+console.log(`live at ${site}`);

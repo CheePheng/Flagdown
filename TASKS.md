@@ -1,6 +1,6 @@
 # TASKS
 
-Last updated: 2026-12-14. Nothing is committed or pushed yet.
+Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 
 ## Status
 
@@ -17,9 +17,19 @@ Last updated: 2026-12-14. Nothing is committed or pushed yet.
   28 riders a minute in an ordinary hour. The nearest-car fleet takes about an hour of city time to
   fall behind (`go run ./cmd/proof -timeline`), so the page opens on a city saved after 90 minutes
   of rush hour, and the results measure 60 minutes after a 60-minute settle.
-- Results, local, 16 runs (in the README): rush hour −26.2% average wait (16 of 16 runs), rain
-  −32.6%, ordinary −1.8%. Benchmarks on this PC: rider search 0.38 ms, matching 60x120 0.04 ms,
-  a rush-hour minute with both fleets 21 ms.
+- Benchmarks on this PC: rider search 0.38 ms, matching 60x120 0.04 ms, a rush-hour minute with
+  both fleets 21 ms.
+- CI (`.github/workflows/ci.yml`) green on 7ae3b02 (run 49230727567): gofmt, vet, `go test -race`,
+  the `sim` tests as WebAssembly under Node 26, 30 s of fuzzing each for the matcher and the map
+  decoder, benchmarks, 40 runs per hour published on the `proof` branch (136.6 s), the page built
+  with them and its 18 browser checks in Chrome. Results (in the README): rush hour −27.4% average
+  wait (40 of 40 runs), rain −32.3%, ordinary −1.6%.
+- Hosting files: `wrangler.jsonc` (assets-only Worker `flagdown`), `web/public/_headers` (CSP with
+  `'wasm-unsafe-eval'` and the portfolio in `frame-ancestors`), `scripts/deploy.mjs` (refuses
+  unless pushed and CI measured this engine; builds, deploys, checks the live page).
+- gRPC: generating code from `.proto` needs a tool. Downloading protoc and running buf (from
+  source, `go run`) were both blocked by Claude Code's auto mode, pending the owner's approval
+  (2026-12-14). The draft API and buf configs are kept outside the repo until then.
 
 ## Owner decisions
 
@@ -31,7 +41,7 @@ Last updated: 2026-12-14. Nothing is committed or pushed yet.
 
 ## Next
 
-1. CI, push, deploy.
+1. Deploy (`npm run deploy`).
 2. A gRPC dispatch service (`cmd/flagdownd`): the same matcher behind a striped index of free
    cars, a compare-and-swap claim, a batcher, gRPC health and graceful shutdown; a load test.
 3. Dockerfile and Kubernetes manifests.

@@ -1,0 +1,8 @@
+// An assets-only Worker serving the built page (web/dist) with web/dist/_headers. There is no Worker
+// script, so no request runs one and nothing is billed. Deploy with `npm run deploy` (scripts/deploy.mjs).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "flagdown",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "web/dist" }
+}

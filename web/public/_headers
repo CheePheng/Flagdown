@@ -1,0 +1,10 @@
+# Cloudflare serves these with the page (Vite copies this file into web/dist).
+# 'wasm-unsafe-eval' lets the engine (WebAssembly) start; nothing else runs code from strings.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'self' https://portfolio.doctorwilddoctorwild.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

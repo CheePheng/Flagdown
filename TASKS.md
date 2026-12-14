@@ -27,6 +27,11 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 - Hosting files: `wrangler.jsonc` (assets-only Worker `flagdown`), `web/public/_headers` (CSP with
   `'wasm-unsafe-eval'` and the portfolio in `frame-ancestors`), `scripts/deploy.mjs` (refuses
   unless pushed and CI measured this engine; builds, deploys, checks the live page).
+- Live 2026-12-14 at https://flagdown.doctorwilddoctorwild.workers.dev (version df02dd7e, wrangler
+  4.173.1): CSP and cache headers as in `_headers`; `web/checks/page.mjs` against it: 18 of 18,
+  no console errors, results credited to CI run 49230727567. A first check run failed when the
+  visitor's ride gave up in one fleet, a real outcome at 98% busy; the check now accepts it as
+  long as one fleet sends a car.
 - gRPC: generating code from `.proto` needs a tool. Downloading protoc and running buf (from
   source, `go run`) were both blocked by Claude Code's auto mode, pending the owner's approval
   (2026-12-14). The draft API and buf configs are kept outside the repo until then.
@@ -41,7 +46,7 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 
 ## Next
 
-1. Deploy (`npm run deploy`).
+1. The portfolio entry (below, 7), then the gRPC service once its code generator is approved.
 2. A gRPC dispatch service (`cmd/flagdownd`): the same matcher behind a striped index of free
    cars, a compare-and-swap claim, a batcher, gRPC health and graceful shutdown; a load test.
 3. Dockerfile and Kubernetes manifests.

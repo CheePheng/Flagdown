@@ -2,13 +2,13 @@
 //
 // It refuses unless the tree is committed and pushed, and CI's results (the proof branch) were
 // measured on this engine: the commit they name must have the same engine code as HEAD.
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { rmSync } from "node:fs";
 
 const site = "https://flagdown.doctorwilddoctorwild.workers.dev/";
 const env = { ...process.env, GCM_INTERACTIVE: "never", WRANGLER_SEND_METRICS: "false" };
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", env }).trim();
-const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit", env, shell: process.platform === "win32" });
+const run = (command) => execSync(command, { stdio: "inherit", env }); // through the shell, so npm and npx resolve on Windows
 const fail = (why) => {
   console.error(`deploy: ${why}`);
   process.exit(1);
@@ -26,11 +26,17 @@ try {
 console.log(`results from CI run ${proof.run_url} (commit ${proof.commit.slice(0, 7)})`);
 
 rmSync("web/src/generated/proof.json", { force: true }); // the build takes it from the proof branch
-run("npm", ["run", "build"]);
-run("npx", ["wrangler", "deploy"]);
+run("npm run build");
+run("npx wrangler deploy");
 
-const res = await fetch(site);
+// A new Worker's address can take a minute to answer.
+let res;
+for (let i = 0; i < 12; i++) {
+  res = await fetch(site);
+  if (res.ok) break;
+  await new Promise((r) => setTimeout(r, 10_000));
+}
 const csp = res.headers.get("content-security-policy") ?? "";
 if (!res.ok || !csp.includes("'wasm-unsafe-eval'")) fail(`live page: ${res.status}, CSP "${csp}"`);
-run("node", ["web/checks/page.mjs", site]);
+execFileSync(process.execPath, ["web/checks/page.mjs", site], { stdio: "inherit" });
 console.log(`live at ${site}`);

@@ -8,7 +8,9 @@ import { chromium } from "playwright-core";
 const args = process.argv.slice(2);
 const shotsAt = args.indexOf("--shots");
 const shots = shotsAt >= 0 ? args[shotsAt + 1] : null;
-const origin = (args.find((a, i) => !a.startsWith("--") && i !== shotsAt + 1) ?? "http://localhost:4180/").replace(/\/?$/, "/");
+// The address is the first argument that isn't --shots or its folder.
+const origin = (args.find((a, i) => !a.startsWith("--") && (shotsAt < 0 || i !== shotsAt + 1)) ?? "http://localhost:4180/").replace(/\/?$/, "/");
+console.log(`checking ${origin}`);
 
 let failed = 0;
 const ok = (cond, what) => {

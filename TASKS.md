@@ -68,7 +68,16 @@ Last updated: 2026-12-14. Public at https://github.com/CheePheng/Flagdown.
 - 2026-12-14: the owner approved the name and the look ("ok go ahead") and said pushes and deploys
   need no asking.
 
+- The service is on the page ("As a service, under load", from `loadtest.json` on the proof
+  branch) and in the README since 592f9bb (CI green, run 49247421631); deployed as version
+  40b74242, and all 19 page checks pass against the live address. The portfolio entry and both
+  CVs say so (`../WebsiteShowcase`, dd38c6e).
+- Found on that deploy: `web/checks/page.mjs` skipped its first argument unless `--shots` was
+  given, so it always checked http://localhost:4180/ and the deploy script's live check never
+  checked the live address (earlier deploys passed it only because a preview happened to be
+  running). Fixed; it now prints the address it checks.
+
 ## Next
 
-1. Now that it runs in CI: say so on the page, in the README and in the portfolio entry
-   (`../WebsiteShowcase/integrations/flagdown/meta.ts`, and the CV line in `../WebsiteShowcase/cv`).
+Nothing open. Ideas if it grows: split the city into regions (one dispatcher each) to show
+scaling past one replica; stream car positions instead of unary calls.

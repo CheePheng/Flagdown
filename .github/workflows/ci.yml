@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # -eo pipefail, so a failing command before a pipe fails the step
+
+jobs:
+  engine:
+    name: Engine tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.3.1"
+      - name: gofmt
+        run: |
+          files=$(gofmt -l .)
+          if [ -n "$files" ]; then echo "::error::gofmt would change: $files"; exit 1; fi
+      - name: Save the start city (the WebAssembly engine embeds it)
+        run: go run ./cmd/snapshot
+      - name: go vet
+        run: |
+          go vet ./...
+          GOOS=js GOARCH=wasm go vet ./cmd/engine
+      - name: Tests, with the race detector
+        run: go test -race -count=1 ./...
+      - name: The simulation's tests as WebAssembly, under Node (same golden digest, same start city)
+        run: |
+          export PATH="$(go env GOROOT)/lib/wasm:$PATH"
+          GOOS=js GOARCH=wasm go test -count=1 -v ./sim
+      - name: Fuzzing, 30 s each
+        run: |
+          go test ./match -run '^$' -fuzz '^FuzzAssign$' -fuzztime 30s
+          go test ./city -run '^$' -fuzz '^FuzzDecode$' -fuzztime 30s
+      - name: Benchmarks
+        run: |
+          go test ./city ./match ./sim -run '^$' -bench . -benchtime 2s | tee bench.txt
+          { echo '### Benchmarks'; echo; echo '```'; grep -E '^(cpu:|Benchmark)' bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  proof:
+    name: Results, 40 runs per hour
+    needs: engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # to publish proof.json on the proof branch
+    concurrency:
+      group: proof-branch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Measure
+        run: |
+          go run ./cmd/proof -runs 40 -out proof.json | tee proof.txt
+          { echo '### Results'; echo; echo '```'; cat proof.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proof
+          path: proof.json
+      - name: Publish on the proof branch (the page shows it)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          dir=$(mktemp -d)
+          if git fetch --quiet --depth 1 origin proof; then
+            git worktree add --quiet --detach "$dir" FETCH_HEAD
+          else
+            git worktree add --quiet --detach "$dir" HEAD
+            git -C "$dir" checkout --quiet --orphan first-proof
+            git -C "$dir" rm -r --quiet --cached .
+            git -C "$dir" clean -fdq
+          fi
+          cp proof.json "$dir/"
+          git -C "$dir" add proof.json
+          git -C "$dir" commit --quiet -m "Results for ${GITHUB_SHA::7}, run ${GITHUB_RUN_ID}"
+          git -C "$dir" push --quiet origin HEAD:refs/heads/proof
+
+  page:
+    name: Page build and browser checks
+    needs: proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.3.1"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: proof
+          path: web/src/generated
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Browser checks (Chrome)
+        run: |
+          npx vite preview web --port 4180 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4180/ > /dev/null && break; sleep 1; done
+          node web/checks/page.mjs http://localhost:4180/
